@@ -4,6 +4,7 @@
 import { Group } from 'three';
 import { InfoLogger } from '../../helpers/info-logger';
 import { PhoenixLoader } from '../../loaders/phoenix-loader';
+import { PhoenixObjects } from '../../loaders/objects/phoenix-objects';
 import { ThreeManager } from '../../managers/three-manager/index';
 import { UIManager } from '../../managers/ui-manager/index';
 
@@ -176,6 +177,34 @@ describe('PhoenixLoader', () => {
     ]);
     expect(loader.getCollection('shared', 'Jets')).toBeNull();
     expect(loader.getCollection('shared')[0].pos).toEqual([0, 0, 0]);
+  });
+
+  describe('charge of extrapolated compound tracks', () => {
+    /** Extrapolates a lepton and returns the q/p its track is made with. */
+    const getQOverP = (params: { [field: string]: number }) => {
+      const getTrack = jest
+        .spyOn(PhoenixObjects, 'getTrack')
+        .mockReturnValue(new Group());
+      (new PhoenixLoader() as any).getCompoundTrack({
+        eta: 0,
+        phi: 0,
+        pt: 1000,
+        ...params,
+      });
+      const qOverP = getTrack.mock.calls[0][0].dparams[4];
+      getTrack.mockRestore();
+      return qOverP;
+    };
+
+    it('should use the charge when there is one', () => {
+      expect(getQOverP({ pdgId: 13, charge: -1 })).toBeLessThan(0);
+      expect(getQOverP({ pdgId: -13, charge: 1 })).toBeGreaterThan(0);
+    });
+
+    it('should fall back to the sign of pdgId without a charge', () => {
+      expect(getQOverP({ pdgId: 13 })).toBeGreaterThan(0);
+      expect(getQOverP({ pdgId: -13 })).toBeLessThan(0);
+    });
   });
 
   describe('jet magnitude cuts', () => {

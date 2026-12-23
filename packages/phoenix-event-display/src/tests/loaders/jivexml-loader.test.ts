@@ -89,26 +89,23 @@ describe('JiveXMLLoader', () => {
       };
     };
 
-    it('should give negative muons and electrons a negative charge sign', () => {
+    it('should keep the PDG codes from the file', () => {
+      const { muons, electrons } = getLeptons();
+
+      expect(muons.map((muon: any) => muon.pdgId)).toEqual([13, -13]);
+      expect(electrons.map((electron: any) => electron.pdgId)).toEqual([
+        11, -11,
+      ]);
+    });
+
+    it('should set the charge from the PDG code', () => {
       const { muons, electrons } = getLeptons();
 
       // mu- is +13 and e- is +11 in the PDG convention used by JiveXML
-      expect(Math.sign(muons[0].pdgId)).toBe(-1);
-      expect(Math.sign(electrons[0].pdgId)).toBe(-1);
-    });
-
-    it('should give positive muons and electrons a positive charge sign', () => {
-      const { muons, electrons } = getLeptons();
-
-      expect(Math.sign(muons[1].pdgId)).toBe(1);
-      expect(Math.sign(electrons[1].pdgId)).toBe(1);
-    });
-
-    it('should keep the magnitude of the PDG code', () => {
-      const { muons, electrons } = getLeptons();
-
-      expect(Math.abs(muons[0].pdgId)).toBe(13);
-      expect(Math.abs(electrons[0].pdgId)).toBe(11);
+      expect(muons.map((muon: any) => muon.charge)).toEqual([-1, 1]);
+      expect(electrons.map((electron: any) => electron.charge)).toEqual([
+        -1, 1,
+      ]);
     });
   });
 

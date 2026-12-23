@@ -503,8 +503,12 @@ export class PhoenixLoader implements EventDataLoader {
       const theta = CoordinateHelper.etaToTheta(params.eta);
       const p = params.pt / Math.cos(Math.PI / 2 - theta);
 
+      // Prefer an explicit charge. Without one, the sign of pdgId is read as the
+      // sign of the charge (note this is not the PDG convention for leptons).
       let q = 0;
-      if ('pdgId' in params) {
+      if (params.charge != null) {
+        q = Math.sign(params.charge);
+      } else if ('pdgId' in params) {
         q = params.pdgId > 0 ? 1 : -1;
       }
 
